@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>互联网体温测试 · 深度解析版</title>
+    <style>
+        /* ==================== 全局样式 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a3e 0%, #4a1c6e 50%, #2d1b4e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ==================== 验证页样式 ==================== */
+        .verify-page {
+            text-align: center;
+        }
+        .verify-page h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #fff, #e0c3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .verify-page .intro {
+            font-size: 16px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+        }
+        .verify-page a {
+            color: #a78bfa;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .verify-page input {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        .verify-page input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .verify-page input:focus {
+            border-color: #a78bfa;
+            background: rgba(255, 255, 255, 0.25);
+        }
+        #verifyMessage {
+            margin-top: 20px;
+            color: #ffb4a2;
+            font-size: 14px;
+        }
+
+        /* ==================== 首页样式 ==================== */
+        .home-page {
+            text-align: center;
+        }
+
+        .home-page h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #fff, #e0c3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .home-page .intro {
+            font-size: 16px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+        }
+
+        .thermometer-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* ==================== 按钮样式 ==================== */
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            padding: 16px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* ==================== 答题页样式 ==================== */
+        .quiz-page {
+            display: none;
+        }
+
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+
+        /* ==================== 结果页样式（扩充） ==================== */
+        .result-page {
+            display: none;
+            text-align: center;
+        }
+
+        .temperature-display {
+            font-size: 72px;
+            font-weight: bold;
+            margin: 30px 0;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .temperature-unit {
+            font-size: 32px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .result-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .result-description {
+            font-size: 16px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+        }
+
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+        .keyword-tag {
+            background: rgba(167, 139, 250, 0.3);
+            border: 1px solid rgba(167, 139, 250, 0.5);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            color: #e0d2ff;
+            backdrop-filter: blur(4px);
+        }
+
+        .light-shadow {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        .light-item, .shadow-item {
+            margin-bottom: 15px;
+        }
+        .light-item:last-child, .shadow-item:last-child {
+            margin-bottom: 0;
+        }
+        .light-label {
+            font-size: 18px;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .shadow-item .light-label {
+            background: linear-gradient(90deg, #94a3b8, #64748b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .light-item p, .shadow-item p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0;
+        }
+
+        .soul-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .soul-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+        }
+
+        .scent {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 40px;
+            padding: 12px 20px;
+            margin: 20px 0;
+            font-size: 15px;
+            font-style: italic;
+            color: #cbd5e1;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .dimension-scores {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .dimension-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .dimension-name {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 5px;
+        }
+
+        .dimension-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .share-text {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .restart-btn {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 30px;
+            font-size: 16px;
+        }
+
+        /* ==================== 响应式适配 ==================== */
+        @media (max-width: 400px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .home-page h1 {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .temperature-display {
+                font-size: 56px;
+            }
+
+            .dimension-scores {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== 动画效果 ==================== */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 卡密验证层（默认显示） -->
+        <div class="verify-page fade-in" id="verifyPage">
+            <div class="thermometer-icon">🔑</div>
+            <h1>请输入激活卡密</h1>
+            <p class="intro">
+                购买后获得的卡密，输入即可开始测试<br>
+                👉 <a href="https://你的发卡平台购买链接" target="_blank" style="color: #a78bfa;">点击购买卡密 (1.99元)</a>
+            </p>
+            <input type="text" id="cardInput" placeholder="例如 T3A8B9C">
+            <button class="btn" id="verifyBtn">验证卡密</button>
+            <p id="verifyMessage"></p>
+        </div>
+
+        <!-- 首页（初始隐藏，验证通过后显示） -->
+        <div class="home-page fade-in" id="homePage" style="display: none;">
+            <div class="thermometer-icon">🌡️</div>
+            <h1>你的互联网体温是多少？</h1>
+            <p class="intro">
+                在这个数字化的时代，我们的情绪也有温度。<br>
+                30道题目，测量你对世界的感知能力。<br>
+                是温暖如春，还是冷漠如冰？<br>
+                来测测看吧！
+            </p>
+            <button class="btn" id="startBtn">开始测试</button>
+        </div>
+
+        <!-- 答题页 -->
+        <div class="quiz-page" id="quizPage">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">1 / 30</div>
+            </div>
+            <div class="question-number" id="questionNumber">第 1 题</div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <!-- 结果页（新增了丰富内容） -->
+        <div class="result-page" id="resultPage">
+            <div class="thermometer-icon">🌡️</div>
+            <div class="temperature-display">
+                <span id="temperatureValue">36.5</span>
+                <span class="temperature-unit">℃</span>
+            </div>
+            <h2 class="result-title" id="resultTitle"></h2>
+            <!-- 关键词标签 -->
+            <div class="keywords" id="resultKeywords"></div>
+            <!-- 深度描述（原有的） -->
+            <p class="result-description" id="resultDescription"></p>
+            
+            <!-- 光与暗 -->
+            <div class="light-shadow">
+                <div class="light-item">
+                    <span class="light-label">✨ 高光时刻</span>
+                    <p id="lightText"></p>
+                </div>
+                <div class="shadow-item">
+                    <span class="light-label">🌑 阴暗面</span>
+                    <p id="shadowText"></p>
+                </div>
+            </div>
+
+            <!-- 灵魂物品 -->
+            <div class="soul-items" id="soulItems"></div>
+            <!-- 代表香氛 -->
+            <div class="scent" id="scentText"></div>
+
+            <!-- 五维分数（保留） -->
+            <div class="dimension-scores">
+                <div class="dimension-item">
+                    <div class="dimension-name">🔥 温暖</div>
+                    <div class="dimension-value" id="scoreWarm">0</div>
+                </div>
+                <div class="dimension-item">
+                    <div class="dimension-name">💙 治愈</div>
+                    <div class="dimension-value" id="scoreHeal">0</div>
+                </div>
+                <div class="dimension-item">
+                    <div class="dimension-name">❄️ 麻木</div>
+                    <div class="dimension-value" id="scoreNumb">0</div>
+                </div>
+                <div class="dimension-item">
+                    <div class="dimension-name">💔 emo</div>
+                    <div class="dimension-value" id="scoreEmo">0</div>
+                </div>
+                <div class="dimension-item" style="grid-column: span 2;">
+                    <div class="dimension-name">🤝 社交</div>
+                    <div class="dimension-value" id="scoreSocial">0</div>
+                </div>
+            </div>
+
+            <div class="share-text">
+                📱 测测你的互联网体温，@好友来试
+            </div>
+            
+            <button class="btn restart-btn" id="restartBtn">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 卡密验证相关 ====================
+            // 【重要】请将你从发卡平台导出的卡密列表替换到下面数组中
+            const validCards = ["MLFJ7YFBTYCR5N4W",
+"E49WQKHUGHKA83S9",
+"QD98MCZH23MFSY4A",
+"LH8GAL9WYXHGMY7V",
+"ALVKXT47S44C2SMF",
+"ATXK2TB9BUUBCTYW",
+"3PE4V4YQCDH5F52D",
+"US53C7ZYRDU7TLWB",
+"7NEKGXLJ2HPG6Q7L",
+"T9M6DP3K2KDX2G2Z",
+"CJQ44EC6H74WBFCU",
+"BD2QVYRRY3YNH2QV",
+"BQW3Q266KRJHQYNQ",
+"SGH6NNHNKEAJAHWJ",
+"SV7PTZKBMVS22D9L",
+"LB8RVLC58JCVX6J3",
+"RS9CKSYYJRHJTW3X",
+"3ZE8BPBGKMD97GAL",
+"7P76WD4HDYBZWEDK",
+"NQG7R7GEM4TP94HU",
+"9WK6UEDDP68XQNG3",
+"K3SXV7EALLRMQBXB",
+"YBNGSZWBSLEFMKYJ",
+"2ZE7QLYDXM8R4YDM",
+"2WGYYRPDN3VJ6H27",
+"UYM7KR9ZFV68AX38",
+"28FJTWQW8XEMA4UT",
+"WQTDHQXPETTFWKJM",
+"PP8RGH5G3TXQ7F39",
+"6D6ZLNH4RAE42TW7",
+"8RX67MCYJ7KS3ESS",
+"GG6U8Q3DE9EJYAVY",
+"FJTSNQDSE9TWJXPH",
+"9N2F4GEAQAX9S9AS",
+"D3X238FNB52F6M79",
+"QER348BKBW45VZ4P",
+"QVRA3YZZZAGD4JYC",
+"J6L2G3GL7Q45Y7VH",
+"34HPYDAWS869QE73",
+"MFTTAHT8LB8GKZLQ",
+"3PUX5GY72NZK5WUM",
+"BF57DCD587GQTJ7A",
+"4JPCZ8YNH2LWVWED",
+"N5UP4MBFRSGVAR8A",
+"6UURSGASCX6FM7GQ",
+"S4L5DFSWV558MGPX",
+"EZLUN5S8FXGD4NUD",
+"J2NH6WCLDV5MRFRG",
+"RVBXUJKXYPVYYXXV",
+"NH68PR57Y484NQDN",
+"D6Q57WWMJME4KEGE",
+"KRC7R59PXK2FKNCJ",
+"TQVTDPDMK9C4YJ65",
+"SGY2528Y5M4PFZYZ",
+"T2D8C86PYQ89MTT9",
+"8WNM4NNPMQX2UN86",
+"ZXVTZAZFHF66B2AH",
+"G226ETH4CDZLPXZY",
+"62XKS2KTCNV48BZF",
+"FX9EAM5ZJJ52KGLU",
+"Y3MBZXFVJFV7UHYG",
+"R3J9FAKUWDW8ETRW",
+"VFXW4G2NXUETVV6E",
+"H25CY72YD4ZP9PMK",
+"UDEBNS3E46ZXLS4W",
+"DV5PKFEBDHZK3MA8",
+"X98BN7FEGCCKHQ6H",
+"R48F953CL3A7MYZV",
+"ECCP3UMPSZK86QTA",
+"AVDSESBDJ3ZXR62H",
+"SCY4PM4SJRS59BAW",
+"6LQG4BYLYAYFP5V5",
+"Z7WG7VNFLKJAVJ3L",
+"EQZFP3NGMJ38W2EZ",
+"T87UVLVQNDWR9YPA",
+"Q9EMGLSPSY9VLSS7",
+"XGBNHLJ5PNZNGZML",
+"SQ296F6MRUEZCFYS",
+"F5UPZCWVT2YYRQXL",
+"3RY5KFFPJQ33PSTV",
+"6QMC4DM6GRAWRYP9",
+"L3HEDRVWR7GPK9SG",
+"D54T583W45L76UD2",
+"39KHDLYB7A88WV5B",
+"GB5XEZDB5JVMGPBW",
+"RTAJ9D9XT9R7XNZX",
+"35DDXMUCRT5C63VB",
+"7PC4M4KW4P84VV34",
+"RG5H268RZJT5HJ4K",
+"WRKMSTX7LLUSQTQG",
+"4MEBE35N54AJT7RR",
+"GC9NFXJR9JTRYD26",
+"PJC8XP66MT7UCHZC",
+"P2PBHA4DFXL4M2XE",
+"TCPH2DAXHR2X2TKS",
+"RCVZ7HGA3QE4KDYG",
+"NHN55WQLR7GK484B",
+"G8HKLVU7M8YSNFB5",
+"AZBWMPT5DN33FY6A",
+"4A5AB584C34C4RKS"
+];
+
+            // 已使用的卡密（用 Set 记录）
+            let usedCards = new Set();
+
+            // 从 localStorage 加载已使用的卡密（防止刷新后丢失）
+            try {
+                const stored = localStorage.getItem('usedCards');
+                if (stored) usedCards = new Set(JSON.parse(stored));
+            } catch (e) {}
+
+            // 保存已使用卡密到 localStorage
+            function saveUsedCards() {
+                localStorage.setItem('usedCards', JSON.stringify(Array.from(usedCards)));
+            }
+
+            // 获取验证页元素
+            const verifyPage = document.getElementById('verifyPage');
+            const homePage = document.getElementById('homePage');
+            const cardInput = document.getElementById('cardInput');
+            const verifyBtn = document.getElementById('verifyBtn');
+            const verifyMessage = document.getElementById('verifyMessage');
+
+            // 验证按钮点击事件
+            verifyBtn.addEventListener('click', function() {
+                const input = cardInput.value.trim().toUpperCase(); // 转为大写，避免大小写问题
+                if (!input) {
+                    verifyMessage.textContent = '请输入卡密';
+                    return;
+                }
+
+                // 检查是否在有效卡密列表中，并且未使用
+                if (validCards.includes(input) && !usedCards.has(input)) {
+                    // 标记为已使用
+                    usedCards.add(input);
+                    saveUsedCards();
+
+                    // 隐藏验证页，显示首页
+                    verifyPage.style.display = 'none';
+                    homePage.style.display = 'block';
+                } else {
+                    verifyMessage.textContent = '卡密无效或已被使用';
+                }
+            });
+
+            // ==================== 题目数据（完整30题） ====================
+            const questions = [
+                {
+                    question: "早上醒来第一件事是？",
+                    options: [
+                        { text: "摸手机刷短视频", dimension: "麻木", score: 1 },
+                        { text: "看有没有重要消息", dimension: "社交", score: 1 },
+                        { text: "发呆一会再起", dimension: "emo", score: 1 },
+                        { text: "立刻起床洗漱", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "刷到一条很暖心的社会新闻，你会？",
+                    options: [
+                        { text: "心里一暖，看完划走", dimension: "温暖", score: 1 },
+                        { text: "截图发给朋友", dimension: "社交", score: 1 },
+                        { text: "怀疑是假新闻", dimension: "麻木", score: 1 },
+                        { text: "无感划过", dimension: "麻木", score: 1 }
+                    ]
+                },
+                {
+                    question: "最近一周你哭过吗？",
+                    options: [
+                        { text: "哭了，因为感动/难过", dimension: "温暖", score: 1 },
+                        { text: "想哭但哭不出来", dimension: "麻木", score: 1 },
+                        { text: "很久没哭了", dimension: "麻木", score: 1 },
+                        { text: "看剧看哭算吗", dimension: "emo", score: 1 }
+                    ]
+                },
+                {
+                    question: "朋友约你周末出去玩，你第一反应？",
+                    options: [
+                        { text: "好耶，想去！", dimension: "社交", score: 1 },
+                        { text: "先问去哪，人多就不去", dimension: "治愈", score: 1 },
+                        { text: "不想出门但不好意思拒绝", dimension: "emo", score: 1 },
+                        { text: "直接找借口推掉", dimension: "麻木", score: 1 }
+                    ]
+                },
+                {
+                    question: "深夜 emo 时你会？",
+                    options: [
+                        { text: "听歌/写日记", dimension: "治愈", score: 1 },
+                        { text: "找人倾诉", dimension: "社交", score: 1 },
+                        { text: "刷手机直到睡着", dimension: "麻木", score: 1 },
+                        { text: "越想越睡不着", dimension: "emo", score: 1 }
+                    ]
+                },
+                {
+                    question: "看到朋友圈大家都在晒幸福，你？",
+                    options: [
+                        { text: "为他们开心", dimension: "温暖", score: 1 },
+                        { text: "有点羡慕", dimension: "emo", score: 1 },
+                        { text: "无感，关掉", dimension: "麻木", score: 1 },
+                        { text: "点赞评论互动", dimension: "社交", score: 1 }
+                    ]
+                },
+                {
+                    question: "你更喜欢哪种类型的电影？",
+                    options: [
+                        { text: "治愈温馨的", dimension: "温暖", score: 1 },
+                        { text: "悬疑烧脑的", dimension: "麻木", score: 1 },
+                        { text: "喜剧搞笑的", dimension: "治愈", score: 1 },
+                        { text: "致郁压抑的", dimension: "emo", score: 1 }
+                    ]
+                },
+                {
+                    question: "独处时最喜欢做什么？",
+                    options: [
+                        { text: "看剧/打游戏", dimension: "麻木", score: 1 },
+                        { text: "看书/学习", dimension: "治愈", score: 1 },
+                        { text: "发呆/睡觉", dimension: "emo", score: 1 },
+                        { text: "和朋友连麦", dimension: "社交", score: 1 }
+                    ]
+                },
+                {
+                    question: "遇到困难第一个想到？",
+                    options: [
+                        { text: "自己解决", dimension: "麻木", score: 1 },
+                        { text: "找家人/朋友帮忙", dimension: "社交", score: 1 },
+                        { text: "崩溃大哭", dimension: "emo", score: 1 },
+                        { text: "先放一放", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "你对未来的态度？",
+                    options: [
+                        { text: "充满希望", dimension: "温暖", score: 1 },
+                        { text: "走一步看一步", dimension: "麻木", score: 1 },
+                        { text: "有点迷茫", dimension: "emo", score: 1 },
+                        { text: "规划清晰", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "看到很可爱的宠物视频，你会？",
+                    options: [
+                        { text: "疯狂保存", dimension: "温暖", score: 1 },
+                        { text: "转发给好友", dimension: "社交", score: 1 },
+                        { text: "划过", dimension: "麻木", score: 1 },
+                        { text: "想养但怕麻烦", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "最近一次发自内心的笑是什么时候？",
+                    options: [
+                        { text: "今天", dimension: "温暖", score: 1 },
+                        { text: "前几天", dimension: "治愈", score: 1 },
+                        { text: "好久以前了", dimension: "麻木", score: 1 },
+                        { text: "不记得了", dimension: "emo", score: 1 }
+                    ]
+                },
+                {
+                    question: "你更向往哪种生活？",
+                    options: [
+                        { text: "热闹喧嚣的城市", dimension: "社交", score: 1 },
+                        { text: "安静治愈的乡村", dimension: "治愈", score: 1 },
+                        { text: "无所谓，哪都一样", dimension: "麻木", score: 1 },
+                        { text: "逃离现实", dimension: "emo", score: 1 }
+                    ]
+                },
+                {
+                    question: "被人误解时你会？",
+                    options: [
+                        { text: "立刻解释", dimension: "社交", score: 1 },
+                        { text: "懒得解释", dimension: "麻木", score: 1 },
+                        { text: "难过很久", dimension: "emo", score: 1 },
+                        { text: "找机会证明自己", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "你最喜欢哪种天气？",
+                    options: [
+                        { text: "晴天", dimension: "温暖", score: 1 },
+                        { text: "阴天", dimension: "麻木", score: 1 },
+                        { text: "雨天", dimension: "emo", score: 1 },
+                        { text: "雪天", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "你觉得自己是个感性的人吗？",
+                    options: [
+                        { text: "非常感性", dimension: "温暖", score: 1 },
+                        { text: "比较理性", dimension: "麻木", score: 1 },
+                        { text: "又感性又理性", dimension: "治愈", score: 1 },
+                        { text: "不知道自己", dimension: "emo", score: 1 }
+                    ]
+                },
+                {
+                    question: "看到前任过得好，你？",
+                    options: [
+                        { text: "祝福", dimension: "温暖", score: 1 },
+                        { text: "无所谓", dimension: "麻木", score: 1 },
+                        { text: "有点酸", dimension: "emo", score: 1 },
+                        { text: "关我屁事", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "你更喜欢哪种音乐？",
+                    options: [
+                        { text: "轻音乐/纯音乐", dimension: "治愈", score: 1 },
+                        { text: "摇滚/电子", dimension: "社交", score: 1 },
+                        { text: "民谣/慢歌", dimension: "emo", score: 1 },
+                        { text: "随便听", dimension: "麻木", score: 1 }
+                    ]
+                },
+                {
+                    question: "你对社交媒体的态度？",
+                    options: [
+                        { text: "记录生活", dimension: "社交", score: 1 },
+                        { text: "看别人生活", dimension: "麻木", score: 1 },
+                        { text: "焦虑来源", dimension: "emo", score: 1 },
+                        { text: "寻找共鸣", dimension: "温暖", score: 1 }
+                    ]
+                },
+                {
+                    question: "你相信“人间值得”吗？",
+                    options: [
+                        { text: "相信", dimension: "温暖", score: 1 },
+                        { text: "不相信", dimension: "麻木", score: 1 },
+                        { text: "时信时不信", dimension: "emo", score: 1 },
+                        { text: "努力让它值得", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "你最喜欢的放松方式是？",
+                    options: [
+                        { text: "和朋友聚会", dimension: "社交", score: 1 },
+                        { text: "一个人待着", dimension: "治愈", score: 1 },
+                        { text: "喝酒/熬夜", dimension: "麻木", score: 1 },
+                        { text: "运动/旅行", dimension: "温暖", score: 1 }
+                    ]
+                },
+                {
+                    question: "你觉得自己是个有活力的人吗？",
+                    options: [
+                        { text: "是的", dimension: "温暖", score: 1 },
+                        { text: "不是", dimension: "麻木", score: 1 },
+                        { text: "偶尔", dimension: "emo", score: 1 },
+                        { text: "看情况", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "你更容易被哪种人吸引？",
+                    options: [
+                        { text: "阳光开朗的", dimension: "温暖", score: 1 },
+                        { text: "深沉内敛的", dimension: "麻木", score: 1 },
+                        { text: "温柔治愈的", dimension: "治愈", score: 1 },
+                        { text: "有趣幽默的", dimension: "社交", score: 1 }
+                    ]
+                },
+                {
+                    question: "你最近一次感到“被治愈”是什么时候？",
+                    options: [
+                        { text: "今天", dimension: "温暖", score: 1 },
+                        { text: "最近几天", dimension: "治愈", score: 1 },
+                        { text: "很久以前", dimension: "麻木", score: 1 },
+                        { text: "从来没有", dimension: "emo", score: 1 }
+                    ]
+                },
+                {
+                    question: "你对“网络梗”的态度？",
+                    options: [
+                        { text: "紧跟潮流", dimension: "社交", score: 1 },
+                        { text: "知道但不用", dimension: "麻木", score: 1 },
+                        { text: "觉得无聊", dimension: "emo", score: 1 },
+                        { text: "偶尔用用", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "你更喜欢哪种类型的伴侣？",
+                    options: [
+                        { text: "能陪你疯的", dimension: "社交", score: 1 },
+                        { text: "懂你沉默的", dimension: "麻木", score: 1 },
+                        { text: "给你安全感的", dimension: "治愈", score: 1 },
+                        { text: "让你心动的", dimension: "温暖", score: 1 }
+                    ]
+                },
+                {
+                    question: "你觉得自己是个念旧的人吗？",
+                    options: [
+                        { text: "是的，经常回忆", dimension: "温暖", score: 1 },
+                        { text: "不太念旧", dimension: "麻木", score: 1 },
+                        { text: "偶尔想起", dimension: "emo", score: 1 },
+                        { text: "向前看", dimension: "治愈", score: 1 }
+                    ]
+                },
+                {
+                    question: "你对“丧文化”的看法？",
+                    options: [
+                        { text: "很共鸣", dimension: "emo", score: 1 },
+                        { text: "有点矫情", dimension: "麻木", score: 1 },
+                        { text: "偶尔丧一下挺好", dimension: "治愈", score: 1 },
+                        { text: "不喜欢", dimension: "温暖", score: 1 }
+                    ]
+                },
+                {
+                    question: "你更愿意在什么地方度过周末？",
+                    options: [
+                        { text: "咖啡店/书店", dimension: "治愈", score: 1 },
+                        { text: "商场/游乐场", dimension: "社交", score: 1 },
+                        { text: "家里躺平", dimension: "麻木", score: 1 },
+                        { text: "大自然", dimension: "温暖", score: 1 }
+                    ]
+                },
+                {
+                    question: "你觉得自己现在的状态像什么？",
+                    options: [
+                        { text: "暖暖的奶茶", dimension: "温暖", score: 1 },
+                        { text: "凉了的咖啡", dimension: "麻木", score: 1 },
+                        { text: "气泡水", dimension: "emo", score: 1 },
+                        { text: "温开水", dimension: "治愈", score: 1 }
+                    ]
+                }
+            ];
+
+            // ==================== 状态变量 ====================
+            let currentQuestion = 0;
+            let scores = {
+                "温暖": 0,
+                "麻木": 0,
+                "emo": 0,
+                "社交": 0,
+                "治愈": 0
+            };
+
+            // DOM 元素
+            const quizPage = document.getElementById('quizPage');
+            const resultPage = document.getElementById('resultPage');
+            const startBtn = document.getElementById('startBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const questionNumber = document.getElementById('questionNumber');
+            const questionText = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const temperatureValue = document.getElementById('temperatureValue');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDescription = document.getElementById('resultDescription');
+            const scoreWarm = document.getElementById('scoreWarm');
+            const scoreHeal = document.getElementById('scoreHeal');
+            const scoreNumb = document.getElementById('scoreNumb');
+            const scoreEmo = document.getElementById('scoreEmo');
+            const scoreSocial = document.getElementById('scoreSocial');
+            // 新增元素
+            const resultKeywords = document.getElementById('resultKeywords');
+            const lightText = document.getElementById('lightText');
+            const shadowText = document.getElementById('shadowText');
+            const soulItems = document.getElementById('soulItems');
+            const scentText = document.getElementById('scentText');
+
+            // ==================== 根据温度获取丰富内容 ====================
+            function getRichContent(temp) {
+                if (temp < 35.0) {
+                    return {
+                        keywords: ["#麻木", "#孤独", "#疲惫", "#疏离"],
+                        light: "你有一种超然的冷静，能在混乱中保持理性，不被情绪裹挟。",
+                        shadow: "对世界失去了热情，习惯性拒绝善意，把自己包裹在茧里。",
+                        soulItems: ["冰美式", "降噪耳机", "灰色卫衣"],
+                        scent: "雨后冷空气与旧书页的味道"
+                    };
+                } else if (temp < 36.0) {
+                    return {
+                        keywords: ["#敏感", "#文艺", "#独处", "#慢热"],
+                        light: "你有细腻的感知力，能发现别人忽略的美好，深夜的诗人。",
+                        shadow: "容易陷入小情绪，对温度的变化太敏感，容易退缩。",
+                        soulItems: ["黑胶唱片", "暖手宝", "羊毛围巾"],
+                        scent: "冬夜篝火与柑橘皮"
+                    };
+                } else if (temp < 36.6) {
+                    return {
+                        keywords: ["#平衡", "#温柔", "#清醒", "#随和"],
+                        light: "你情绪稳定，是朋友眼中的定海神针，总能提供恰到好处的安慰。",
+                        shadow: "偶尔会觉得生活平淡，渴望一点刺激，但又害怕冒险。",
+                        soulItems: ["保温杯", "帆布袋", "纸质书"],
+                        scent: "阳光晒过的棉被与绿茶"
+                    };
+                } else if (temp <= 37.2) {
+                    return {
+                        keywords: ["#治愈", "#积极", "#热爱生活", "#温暖"],
+                        light: "你有把日子过成诗的能力，总能发现小确幸，感染身边的人。",
+                        shadow: "有时候过度付出，会忘记照顾自己，容易疲惫。",
+                        soulItems: ["香薰蜡烛", "绿植", "手账本"],
+                        scent: "刚出炉的面包与百合花"
+                    };
+                } else {
+                    return {
+                        keywords: ["#热情", "#冲动", "#感染力", "#真挚"],
+                        light: "你拥有让人融化的热情，爱一个人时倾其所有，追梦时奋不顾身。",
+                        shadow: "容易上头，情绪波动大，一不小心就灼伤自己和他人。",
+                        soulItems: ["拍立得", "演唱会门票", "情侣手链"],
+                        scent: "草莓泡泡糖与玫瑰"
+                    };
+                }
+            }
+
+            // 辅助函数：显示指定页面
+            function showPage(page) {
+                homePage.style.display = 'none';
+                quizPage.style.display = 'none';
+                resultPage.style.display = 'none';
+                if (page === homePage || page === quizPage || page === resultPage) {
+                    page.style.display = 'block';
+                    page.classList.add('fade-in');
+                }
+            }
+
+            // 开始测试
+            function startQuiz() {
+                currentQuestion = 0;
+                scores = { "温暖": 0, "麻木": 0, "emo": 0, "社交": 0, "治愈": 0 };
+                showPage(quizPage);
+                loadQuestion();
+            }
+
+            // 加载题目
+            function loadQuestion() {
+                const q = questions[currentQuestion];
+                
+                questionNumber.textContent = `第 ${currentQuestion + 1} 题`;
+                questionText.textContent = q.question;
+                
+                const progress = ((currentQuestion + 1) / questions.length) * 100;
+                progressFill.style.width = `${progress}%`;
+                progressText.textContent = `${currentQuestion + 1} / ${questions.length}`;
+                
+                optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option slide-in';
+                    optionDiv.style.animationDelay = `${index * 0.1}s`;
+                    optionDiv.textContent = ['A', 'B', 'C', 'D'][index] + '. ' + opt.text;
+                    optionDiv.dataset.dimension = opt.dimension;
+                    optionDiv.dataset.score = opt.score;
+                    optionDiv.addEventListener('click', optionClickHandler);
+                    optionsContainer.appendChild(optionDiv);
+                });
+            }
+
+            // 选项点击处理
+            function optionClickHandler(e) {
+                const option = e.currentTarget;
+                Array.from(optionsContainer.children).forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                
+                const dimension = option.dataset.dimension;
+                const score = parseInt(option.dataset.score);
+                scores[dimension] += score;
+                
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < questions.length) {
+                        loadQuestion();
+                    } else {
+                        showResult();
+                    }
+                }, 200);
+            }
+
+            // 显示结果（扩充版）
+            function showResult() {
+                const temp = (
+                    scores["温暖"] * 0.3 + 
+                    scores["治愈"] * 0.2 - 
+                    scores["麻木"] * 0.2 - 
+                    scores["emo"] * 0.1 + 36
+                ).toFixed(1);
+                
+                temperatureValue.textContent = temp;
+                
+                // 更新五维分数
+                scoreWarm.textContent = scores["温暖"];
+                scoreHeal.textContent = scores["治愈"];
+                scoreNumb.textContent = scores["麻木"];
+                scoreEmo.textContent = scores["emo"];
+                scoreSocial.textContent = scores["社交"];
+                
+                const t = parseFloat(temp);
+                let title, desc;
+                // 原有标题和描述
+                if (t < 35.0) {
+                    title = "冰冷的互联网尸体";
+                    desc = "你已经很久没有真正开心过了，对大多数事提不起兴趣。刷手机成了肌肉记忆，笑是假的，哭是憋着的。你知道自己需要改变，但不知道从哪开始。";
+                } else if (t < 36.0) {
+                    title = "微凉的夜行生物";
+                    desc = "你还在维持日常运转，但内心时常感到疲惫。你会在深夜被一首歌击中，也会在第二天照常起床。你像秋天傍晚的风，有点凉，但还活着。";
+                } else if (t < 36.6) {
+                    title = "常温人类";
+                    desc = "你是大多数人的状态——能感知温暖，也会偶尔 emo。生活按部就班，但总有一些小瞬间让你觉得“活着真好”。你不需要被拯救，只需要被理解。";
+                } else if (t <= 37.2) {
+                    title = "暖暖的生活家";
+                    desc = "你拥有感知幸福的能力。会在阳光好的日子心情愉悦，会被陌生人的善意打动。你是朋友眼中的小太阳，虽然也会累，但总能自己回血。";
+                } else {
+                    title = "发烫的恋爱脑/热血青年";
+                    desc = "你的情绪温度偏高，容易感动也容易受伤。爱一个人时全情投入，做事时满腔热情。要注意别烧着自己，偶尔也需要降降温。";
+                }
+                
+                resultTitle.textContent = title;
+                resultDescription.textContent = desc;
+
+                // 获取丰富内容
+                const rich = getRichContent(t);
+                
+                // 填充关键词
+                resultKeywords.innerHTML = '';
+                rich.keywords.forEach(kw => {
+                    const span = document.createElement('span');
+                    span.className = 'keyword-tag';
+                    span.textContent = kw;
+                    resultKeywords.appendChild(span);
+                });
+
+                // 填充光与暗
+                lightText.textContent = rich.light;
+                shadowText.textContent = rich.shadow;
+
+                // 填充灵魂物品
+                soulItems.innerHTML = '';
+                rich.soulItems.forEach(item => {
+                    const span = document.createElement('span');
+                    span.className = 'soul-item';
+                    span.textContent = item;
+                    soulItems.appendChild(span);
+                });
+
+                // 填充香氛
+                scentText.textContent = rich.scent;
+
+                showPage(resultPage);
+            }
+
+            // 重新测试
+            function restartQuiz() {
+                startQuiz();
+            }
+
+            // 绑定事件
+            startBtn.addEventListener('click', startQuiz);
+            restartBtn.addEventListener('click', restartQuiz);
+
+            // 初始显示验证页
+            homePage.style.display = 'none';
+            quizPage.style.display = 'none';
+            resultPage.style.display = 'none';
+            // 验证页默认可见，无需额外操作
+        })();
+    </script>
+</body>
+</html>
